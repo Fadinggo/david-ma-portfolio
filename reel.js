@@ -6,7 +6,7 @@
     {id:'roll', title:'ROLL', name:'ROLL 咖啡賽車', detail:'概念機車環繞視角', image:'assets/projects/roll/1.webp'},
     {id:'ferro', title:'Ferrofluid', name:'磁流體盆栽音響', detail:'玻璃、磁流體與聲音', image:'assets/projects/ferrofluid/1.webp', alt:'assets/projects/ferrofluid/3.webp'},
     {id:'fire', title:'Fire Pan', name:'火盤', detail:'從產品外觀到零件分解', image:'assets/projects/fire-pan/1.webp', alt:'assets/projects/fire-pan/2.webp'},
-    {id:'lancelot', title:'Lancelot', name:'Lancelot 騎士機殼', detail:'機殼的外觀與桌面配置', image:'assets/projects/lancelot/1.webp', alt:'assets/projects/lancelot/2.webp'}
+
   ];
   const duration = 16000;
   const chapter = duration / scenes.length;

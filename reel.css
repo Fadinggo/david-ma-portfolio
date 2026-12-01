@@ -35,10 +35,10 @@ html:has(#dm-reel[open]) {overflow:hidden}
 #dm-reel [data-scene=fire] .rf-main {left:14%; width:88%; object-position:50% 47%; transform:translateX(calc(var(--rf-mix)*-24%)) scale(calc(1.08 + var(--rf-p)*.07))}
 #dm-reel [data-scene=fire] .rf-second {left:57%; width:43%; object-position:45% 50%; object-fit:contain; background:#fbfbfa; clip-path:polygon(calc((1 - var(--rf-mix))*115% + 9%) 0,100% 0,100% 100%,calc((1 - var(--rf-mix))*115%) 100%)}
 #dm-reel [data-scene=fire] .rf-type {z-index:1; left:3%; top:4%; color:#f6f6ed; mix-blend-mode:difference; font-size:min(24cqw,45cqh)}
-#dm-reel [data-scene=lancelot] .rf-halo {background:#20332e}
-#dm-reel [data-scene=lancelot] .rf-main {left:13%; width:87%; object-position:65% 49%; transform:scale(calc(1 + var(--rf-p)*.075))}
-#dm-reel [data-scene=lancelot] .rf-second {object-position:67% 51%; clip-path:polygon(calc(112% - var(--rf-mix)*67%) 0,100% 0,100% 100%,calc(100% - var(--rf-mix)*67%) 100%)}
-#dm-reel [data-scene=lancelot] .rf-type {z-index:1; left:2%; top:7%; color:#cdffeb; mix-blend-mode:difference; font-size:min(22cqw,36cqh)}
+
+
+
+
 #dm-reel .rf-screen::after {content:""; position:absolute; inset:42% 0 0; background:linear-gradient(0deg,#071216c9,transparent 65%); pointer-events:none; z-index:2}
 #dm-reel .rf-shutter {z-index:4; background:#101819; transform:translateX(calc((var(--rf-reveal) - var(--rf-exit))*101%))}
 #dm-reel .rf-id {position:absolute; z-index:3; left:4%; bottom:6%; text-shadow:0 2px 16px #0509099c; transform:translateY(calc((1 - var(--rf-reveal))*1.4rem))}
@@ -58,7 +58,7 @@ html:has(#dm-reel[open]) {overflow:hidden}
 #dm-reel .rf-seek input::-moz-range-progress {height:3px; background:var(--rf-mint)}
 #dm-reel .rf-seek input::-webkit-slider-thumb {-webkit-appearance:none; width:7px; height:14px; margin-top:-5.5px; background:var(--rf-mint); border:0; border-radius:1px}
 #dm-reel .rf-seek input::-moz-range-thumb {width:7px; height:14px; background:var(--rf-mint); border:0; border-radius:1px}
-#dm-reel .rf-cuts {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(6px,1.6vw,28px)}
+#dm-reel .rf-cuts {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(6px,1.6vw,28px)}
 #dm-reel .rf-cuts button {display:flex; gap:8px; align-items:center; overflow:hidden; border-top:1px solid #3c4b4a; color:#acbab7; text-align:left; transition:color .18s,border-color .18s}
 #dm-reel .rf-cuts button[aria-pressed=true],#dm-reel .rf-cuts button:hover {color:var(--rf-mint); border-color:var(--rf-mint)}
 #dm-reel .rf-cuts button i {font:600 12px/1 BarlowTech,DMSans,sans-serif; letter-spacing:.06em}
@@ -80,9 +80,9 @@ html:has(#dm-reel[open]) {overflow:hidden}
   #dm-reel [data-scene=fire] .rf-type {font-size:31cqw; left:3%; top:8%}
   #dm-reel [data-scene=fire] .rf-main {top:9%; left:0; width:100%; height:80%; object-position:48% 52%}
   #dm-reel [data-scene=fire] .rf-second {top:20%; left:49%; width:51%; height:58%; object-position:46% 52%}
-  #dm-reel [data-scene=lancelot] .rf-type {font-size:25.4cqw; left:2%; top:8%}
-  #dm-reel [data-scene=lancelot] .rf-main {left:0; width:100%; top:13%; height:72%; object-position:65% 52%}
-  #dm-reel [data-scene=lancelot] .rf-second {object-position:66% 52%}
+
+
+
 }
 @media(max-height:480px) and (orientation:landscape) {
   #dm-reel .rf-head {height:40px} #dm-reel .rf-controls {padding-top:0; padding-bottom:0; display:grid; grid-template-columns:minmax(190px,1fr) minmax(230px,1.6fr); gap:18px}

@@ -132,7 +132,7 @@
   .ap-landscape .ap-1 img {object-position:54% 50%}
   .ap-cinema .ap-1 {inset:5% 0 auto; height:70%; width:100%; background:transparent}
   .ap-cinema .ap-1 img {object-fit:contain}
-  .art-layout[data-project=lancelot] .ap-1 {left:-35%;top:11%;width:141%;height:55%}
+
   .ap-cinema .ap-2 {top:auto; bottom:11%; right:0; width:57%; height:29%; clip-path:none}
   .ap-cinema .ap-2 img {object-fit:contain;object-position:bottom right}
   .ap-diagonal .ap-1,.art-layout[data-project=clay-model] .ap-1 {top:10%;left:0;width:92%;height:53%}

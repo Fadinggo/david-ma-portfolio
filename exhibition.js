@@ -141,6 +141,16 @@
     root.classList.toggle("has-scrolled",y>110);
   }
   function schedule() {if(!tick)tick=requestAnimationFrame(draw);}
+  let settled=0, trailing=0;
+  function onScroll() {
+    schedule();
+    // Some mobile compositors commit the new viewport after delivering the scroll event.
+    if(!trailing)trailing=requestAnimationFrame(()=>{
+      trailing=0;schedule();
+    });
+    clearTimeout(settled);
+    settled=setTimeout(schedule,95);
+  }
   function go(slug, {address=true, focus=false}={}) {
     const i=slugs.indexOf(slug);if(i<0)return false;
     measure();hydrate(i);hydrate(i+1);
@@ -171,7 +181,8 @@
     return false;
   };
   window.Exhibition={go:(slug)=>go(slug,{focus:true}),get current(){return slugs[current]||slugs[0];}};
-  window.addEventListener("scroll",schedule,{passive:true});
+  window.addEventListener("scroll",onScroll,{passive:true});
+  window.addEventListener("scrollend",schedule,{passive:true});
   window.addEventListener("resize",()=>{geometries=true;schedule();},{passive:true});
   window.addEventListener("hashchange",address);reduced.addEventListener("change",schedule);
   window.addEventListener("pageshow",e=>{if(e.persisted){geometries=true;schedule();}});

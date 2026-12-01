@@ -1,0 +1,168 @@
+.scene-art .art-layout {
+  position:absolute; inset:0; overflow:hidden; isolation:isolate; container-type:size;
+  background:var(--ap-ground);
+}
+.art-layout .ap-sheet {position:absolute; margin:0; border:0; padding:0; display:grid; place-items:center; min-width:0; min-height:0}
+.art-layout .ap-sheet img,.art-layout .ap-sheet noscript {display:block; width:100%; height:100%; min-height:0; object-fit:contain}
+.art-layout .ap-sheet img:not([src]) {visibility:hidden;position:absolute}
+.art-layout>.ap-field,.art-layout>noscript>.ap-field {position:absolute; inset:0; width:100%; height:100%; max-width:none; object-fit:fill}
+.ap-sweep>.ap-field,.ap-sweep>noscript>.ap-field {
+  inset:auto 0;top:var(--ap-y,45%);height:calc(min(var(--ap-height,90cqh), var(--ap-width,93cqw) / var(--ap-r)) * 5);
+  transform:translateY(-50%);
+}
+.art-layout .ap-sheet img {max-width:none}
+
+/* One continuous studio surface. Only the blank perimeter of a published render
+   supplies its color extension. The product keeps its native proportions. */
+.ap-sweep .ap-1,.ap-specimen .ap-1 {
+  width:min(var(--ap-width,93cqw),calc(var(--ap-r) * var(--ap-height,90cqh)));
+  height:auto; aspect-ratio:var(--ap-r); left:var(--ap-x,55%); top:var(--ap-y,45%);
+  transform:translate(-50%,-50%);
+}
+.ap-sweep .ap-1 {
+  mask-image:linear-gradient(90deg,transparent,#000 7%,#000 95%,transparent),linear-gradient(transparent,#000 7%,#000 94%,transparent);
+  mask-composite:intersect; -webkit-mask-composite:source-in;
+}
+.art-layout[data-project=ferrofluid] {--ap-y:46%;--ap-x:52%;--ap-height:103cqh;--ap-width:96cqw}
+.art-layout[data-project=fire-pan] {--ap-y:37%;--ap-x:55%;--ap-height:137cqh;--ap-width:105cqw}
+.art-layout[data-project=event-horizon] {--ap-y:45%;--ap-x:54%;--ap-height:101cqh;--ap-width:92cqw}
+.art-layout[data-project=beauty-peony] {--ap-y:45%;--ap-x:53%;--ap-height:104cqh;--ap-width:72cqw}
+.art-layout[data-project=beauty-peony]::after {content:"";position:absolute;inset:0;background:linear-gradient(180deg,#d3cfd3aa,transparent 18%);pointer-events:none}
+.art-layout[data-project=assassin-concept] {--ap-y:44%;--ap-x:53%;--ap-height:94cqh;--ap-width:86cqw}
+.art-layout[data-project=round-mug] {--ap-height:67cqh;--ap-width:69cqw}
+.art-layout[data-project=oracle-air] {--ap-width:81cqw;--ap-height:72cqh;--ap-y:44%}
+.art-layout[data-project=silencio-s400] {--ap-width:83cqw;--ap-height:73cqh;--ap-y:45%}
+.art-layout[data-project=dew-collector] {--ap-height:72cqh;--ap-x:54%;--ap-y:44%}
+.art-layout[data-project=diabolo-light] {--ap-height:85cqh;--ap-width:76cqw}
+
+/* Field photograph, edge-to-edge. Keep the horizon line in both orientations. */
+.ap-landscape .ap-1 {inset:0}
+.ap-landscape .ap-1 img {object-fit:cover; object-position:49% 53%}
+.ap-landscape::after,.ap-cinema::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(180deg,#0b111a9e,transparent 24%,transparent 64%,#0b121ab3);
+}
+.ap-cinema .ap-1 {top:0; height:100%; left:0; width:78%; background:#202827}
+.ap-cinema .ap-1 img {object-fit:cover; object-position:66% 49%}
+.ap-cinema .ap-2 {right:0; width:32%; height:100%; top:0; clip-path:polygon(26% 0,100% 0,100% 100%,0 100%)}
+.ap-cinema .ap-2 img {object-fit:cover; object-position:69% 50%}
+.art-layout[data-project=sneaker-x] .ap-1 img {object-position:47% 51%}
+.art-layout[data-project=sneaker-x] .ap-2 img {object-position:60% 40%}
+
+/* A large primary image with a second document on its own plane.  Technical
+   drawings always use contain, even on the smallest handset. */
+.ap-diagonal .ap-1 {width:70%; height:80%; top:7%; left:0}
+.ap-diagonal .ap-2 {width:36%; height:52%; right:2%; top:15%}
+.ap-diagonal .ap-1 img {object-position:70% center}
+.ap-diagonal .ap-2 img {object-position:left center}
+.art-layout[data-project=clay-model] .ap-1 {left:4%;width:61%}
+.art-layout[data-project=clay-model] .ap-2 {width:32%;right:0;top:8%}
+
+.ap-pendant .ap-1,.ap-pendant .ap-2 {height:86%; top:3%; width:49%}
+.ap-pendant .ap-1 {left:.8%} .ap-pendant .ap-2 {right:.8%}
+.ap-pendant .ap-1 img {object-position:right center} .ap-pendant .ap-2 img {object-position:left center}
+.art-layout[data-project=day-night-lamp] {background:linear-gradient(90deg,#111215 0 50%,#d6d2c7 50%)}
+.art-layout[data-project=day-night-lamp] .ap-1,.art-layout[data-project=day-night-lamp] .ap-2 {height:90%;top:2%}
+.art-layout[data-project=day-night-lamp]::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,#141518bd,#141518ac 6%,transparent 21%,transparent 74%,#15151899);
+}
+.art-layout[data-project=holiday-seal] .ap-1 {height:75%;top:9%}
+.art-layout[data-project=holiday-seal] .ap-2 {height:87%;top:1%}
+
+.ap-comparison .ap-1,.ap-comparison .ap-2 {height:74%; width:47.1%; top:9%}
+.ap-comparison .ap-1 {left:2.4%} .ap-comparison .ap-2 {right:2.4%}
+.ap-comparison .ap-1 img {object-position:right center} .ap-comparison .ap-2 img {object-position:left center}
+.art-layout[data-project=iq-light-study] .ap-1,.art-layout[data-project=iq-light-study] .ap-2 {width:50%;top:5%;height:80%}
+.art-layout[data-project=iq-light-study] .ap-1 {left:0} .art-layout[data-project=iq-light-study] .ap-2 {right:0}
+.art-layout[data-project=office-brush] .ap-2,.art-layout[data-project=figure-workshop] .ap-2 {height:57%; top:12%}
+.art-layout[data-project=uv-containers] .ap-1 {height:87%; top:1%}
+
+.ap-triptych .ap-sheet {top:7%; height:75%; width:31.6%}
+.ap-triptych .ap-1 {left:1%} .ap-triptych .ap-2 {left:34.2%} .ap-triptych .ap-3 {right:1%}
+.art-layout[data-project=dom-lights] .ap-1 {width:40%;left:0}
+.art-layout[data-project=dom-lights] .ap-2 {width:28%;left:41%;height:66%;top:6%}
+.art-layout[data-project=dom-lights] .ap-3 {width:28%;right:1%;height:64%;top:21%}
+.art-layout[data-project=image-word] .ap-1 {top:0}
+.art-layout[data-project=image-word] .ap-3 {top:16%}
+
+.ap-portrait .ap-1,.ap-poster .ap-1,.ap-document .ap-1,.ap-wideplate .ap-1 {
+  inset:6% 10% 13%; width:auto; height:auto;
+}
+.ap-portrait .ap-1 {inset:0 5% 0 22%}
+.ap-portrait .ap-1 img {object-position:58% center}
+.ap-portrait::before,.ap-poster::before {
+  position:absolute;content:"";left:0;top:0;bottom:0;width:17.5%;border-right:1px solid #ffffff17;
+}
+.ap-poster::before {left:11%;width:0;border-color:#27272023}
+.ap-document .ap-1 {inset:8% 9% 20%}
+.ap-wideplate .ap-1 {inset:0 4% 1% 20%}
+.art-layout[data-project=battery-return] .ap-1,.art-layout[data-project=lingshan] .ap-1 {inset:9% 10% 22%}
+.art-layout[data-project=unite] {background:linear-gradient(110deg,#dbcbc1,#ebe5dc 64%,#d6c6b8)}
+
+.ap-bench .ap-1,.ap-study .ap-1 {left:2%; top:4%; width:67%; height:83%}
+.ap-bench .ap-2,.ap-study .ap-2 {right:2%; top:4%; width:27%; height:37%}
+.ap-bench .ap-3,.ap-study .ap-3 {right:2%; top:42%; width:27%; height:38%}
+.ap-study .ap-1 {width:55%;left:6%;height:81%}
+.ap-study .ap-2,.ap-study .ap-3 {width:31%;right:5%}
+.ap-study .ap-2 img,.ap-study .ap-3 img,.ap-bench .ap-2 img,.ap-bench .ap-3 img {object-position:left center}
+.ap-study .ap-1 img,.ap-bench .ap-1 img {object-position:right center}
+.art-layout[data-project=recycling-signs] .ap-2 {top:16%;height:57%;width:35%;right:2%}
+.art-layout[data-project=bus-convert] .ap-1 {width:65%;left:0}
+.art-layout[data-project=hand-sketches] {background:linear-gradient(98deg,#c8c3b4,#e4e1d5 70%)}
+
+.ap-sequence .ap-1 {width:50%;height:67%;top:8%;left:1%}
+.ap-sequence .ap-2 {width:42%;height:26%;top:8%;right:4%}
+.ap-sequence .ap-3 {width:42%;height:45%;top:36%;right:4%}
+.art-layout[data-project=remedy-cane] .ap-1 {left:1%;width:48%}
+.art-layout[data-project=remedy-cane] .ap-2 {width:54%;right:1%}
+.art-layout[data-project=remedy-cane] .ap-3 {width:37%;right:11%}
+
+@media (max-aspect-ratio:4/5) {
+  .art-layout[data-project=ferrofluid] {--ap-width:114cqw;--ap-x:45%;--ap-y:46%}
+  .art-layout[data-project=fire-pan] {--ap-width:145cqw;--ap-x:50%;--ap-y:42%}
+  .art-layout[data-project=event-horizon] {--ap-width:171cqw;--ap-x:22%;--ap-y:44%}
+  .art-layout[data-project=beauty-peony] {--ap-width:95cqw;--ap-x:48%;--ap-y:44%}
+  .art-layout[data-project=assassin-concept] {--ap-width:108cqw;--ap-x:49%;--ap-y:43%}
+  .art-layout[data-project=round-mug] {--ap-width:94cqw;--ap-x:50%}
+  .art-layout[data-project=diabolo-light] {--ap-width:94cqw;--ap-x:50%}
+  .art-layout[data-project=dew-collector] {--ap-height:57cqh;--ap-width:78cqw;--ap-x:51%}
+  .art-layout[data-project=oracle-air],.art-layout[data-project=silencio-s400] {--ap-width:96cqw;--ap-x:50%}
+  .ap-landscape .ap-1 img {object-position:54% 50%}
+  .ap-cinema .ap-1 {inset:5% 0 auto; height:70%; width:100%; background:transparent}
+  .ap-cinema .ap-1 img {object-fit:contain}
+  .art-layout[data-project=lancelot] .ap-1 {left:-35%;top:11%;width:141%;height:55%}
+  .ap-cinema .ap-2 {top:auto; bottom:11%; right:0; width:57%; height:29%; clip-path:none}
+  .ap-cinema .ap-2 img {object-fit:contain;object-position:bottom right}
+  .ap-diagonal .ap-1,.art-layout[data-project=clay-model] .ap-1 {top:10%;left:0;width:92%;height:53%}
+  .ap-diagonal .ap-2,.art-layout[data-project=clay-model] .ap-2 {top:51%;right:1%;width:64%;height:27%}
+  .ap-pendant .ap-1,.ap-pendant .ap-2,.art-layout[data-project=day-night-lamp] .ap-1,.art-layout[data-project=day-night-lamp] .ap-2 {height:62%; top:11%;width:49.5%}
+  .ap-pendant .ap-1,.art-layout[data-project=holiday-seal] .ap-1 {left:0;top:6%}
+  .ap-pendant .ap-2,.art-layout[data-project=holiday-seal] .ap-2 {right:0;top:20%}
+  .art-layout[data-project=holiday-seal] .ap-1,.art-layout[data-project=holiday-seal] .ap-2 {height:60%}
+  .ap-comparison .ap-1,.ap-comparison .ap-2,.art-layout[data-project=iq-light-study] .ap-1,.art-layout[data-project=iq-light-study] .ap-2 {width:88%;height:35%}
+  .ap-comparison .ap-1,.art-layout[data-project=iq-light-study] .ap-1,.art-layout[data-project=uv-containers] .ap-1 {left:2%;top:10%}
+  .ap-comparison .ap-2,.art-layout[data-project=iq-light-study] .ap-2,.art-layout[data-project=office-brush] .ap-2,.art-layout[data-project=figure-workshop] .ap-2 {right:2%;top:44%;height:32%}
+  .ap-comparison .ap-1 img {object-position:left bottom} .ap-comparison .ap-2 img {object-position:right top}
+  .art-layout[data-project=uv-containers] .ap-1 {height:35%}
+  .ap-triptych .ap-1,.art-layout[data-project=dom-lights] .ap-1,.art-layout[data-project=image-word] .ap-1 {left:0;top:9%;width:70%;height:49%}
+  .ap-triptych .ap-2,.art-layout[data-project=dom-lights] .ap-2 {left:auto;right:0;top:20%;width:38%;height:34%}
+  .ap-triptych .ap-3,.art-layout[data-project=dom-lights] .ap-3,.art-layout[data-project=image-word] .ap-3 {right:5%;top:54%;width:54%;height:24%}
+  .ap-portrait .ap-1 {inset:11% 3% 19% 8%}
+  .ap-wideplate .ap-1 {inset:8% 2% 17% 2%}
+  .ap-poster .ap-1 {inset:11% 6% 20%}
+  .ap-document .ap-1,.art-layout[data-project=battery-return] .ap-1,.art-layout[data-project=lingshan] .ap-1 {inset:13% 2.5% 23%}
+  .ap-bench .ap-1,.ap-study .ap-1,.art-layout[data-project=bus-convert] .ap-1 {top:7%;width:92%;left:2%;height:52%}
+  .ap-bench .ap-2,.ap-study .ap-2 {top:58%;width:46%;height:19%;left:2%;right:auto}
+  .ap-bench .ap-3,.ap-study .ap-3 {top:58%;width:46%;height:19%;right:2%}
+  .ap-bench .ap-2 img,.ap-bench .ap-3 img,.ap-study .ap-2 img,.ap-study .ap-3 img {object-position:center center}
+  .art-layout[data-project=recycling-signs] .ap-2 {left:auto;right:4%;top:50%;width:53%;height:27%}
+  .ap-sequence .ap-1,.art-layout[data-project=remedy-cane] .ap-1 {left:2%;top:8%;width:75%;height:37%}
+  .ap-sequence .ap-2,.art-layout[data-project=remedy-cane] .ap-2 {right:3%;top:46%;width:86%;height:12%}
+  .ap-sequence .ap-3,.art-layout[data-project=remedy-cane] .ap-3 {right:3%;top:59%;width:72%;height:18%}
+}
+@media (max-height:500px) and (min-aspect-ratio:3/2) {
+  .ap-bench .ap-1,.ap-study .ap-1 {height:72%;top:8%}
+  .ap-document .ap-1 {inset:7% 12% 21%}
+  .art-layout[data-project=ferrofluid] {--ap-y:46%;--ap-height:101cqh}
+}

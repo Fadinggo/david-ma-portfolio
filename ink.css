@@ -1,0 +1,30 @@
+#roll-art {
+  isolation: isolate;
+}
+
+#roll-art .ink-poster,
+#roll-art #roll-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+#roll-art .ink-poster {
+  object-fit: contain;
+  user-select: none;
+}
+
+#roll-ink {
+  opacity: 0;
+}
+
+#roll-art.ink-ready #roll-ink {
+  opacity: 1;
+}
+
+#roll-art.ink-ready .ink-poster {
+  visibility: hidden;
+}

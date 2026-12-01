@@ -25,3 +25,10 @@
 }
 @media(max-width:700px) and (orientation:portrait) and (prefers-reduced-motion:reduce){#roll-art{transform:scale(.85)}}
 #roll-surface{transform:scale(1.245);transform-origin:center}
+
+/* Keep the next artwork composited behind the current surface before its aperture opens. */
+.exhibition-ready .scene.on-stage:not(.incoming) > .scene-frame{z-index:1}
+.exhibition-ready .scene.on-stage:not(.incoming) + .scene:not(.on-stage) > .scene-frame{
+  display:block;z-index:0;pointer-events:none;will-change:clip-path;
+  clip-path:polygon(0 0,100% 0,100% 100%,0 100%);
+}

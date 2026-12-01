@@ -45,6 +45,7 @@
   document.body.append(dialog);
   opener.setAttribute('aria-haspopup','dialog');
   opener.setAttribute('aria-controls',dialog.id);
+  opener.setAttribute('aria-expanded','false');
   const root = dialog.querySelector('.directory-folds');
   const strip = dialog.querySelector('.directory-strip');
   const search = dialog.querySelector('input');
@@ -55,6 +56,59 @@
   let destination = null;
   let built = false;
   let frame = 0;
+  let intent = '';
+  let openTimer, exitTimer, panFrame=0, panVelocity=0, panTime=0, scrollQuietUntil=0;
+  let previewCard=null, previewFold=null;
+
+  function stopPan() {
+    cancelAnimationFrame(panFrame);
+    panFrame=0;panTime=0;panVelocity=0;
+  }
+  function clearPreview() {
+    previewCard?.classList.remove('is-previewed');
+    previewFold?.classList.remove('is-previewing');
+    dialog.classList.remove('has-project-preview');
+    previewCard=null;previewFold=null;
+  }
+  function preview(card) {
+    if (!card || card===previewCard) return;
+    const scene=scenes.find(item=>item.dataset.slug===card.dataset.go);
+    const index=sections.findIndex(([name])=>name===scene?.dataset.category);
+    if (index<0) return;
+    clearPreview();
+    previewCard=card;previewFold=root.children[index];
+    const image=previewFold.querySelector('.directory-audition');
+    image.src=scene.dataset.thumb;
+    previewFold.querySelector('.directory-work-title').textContent=scene.dataset.title;
+    card.classList.add('is-previewed');previewFold.classList.add('is-previewing');
+    dialog.classList.add('has-project-preview');
+  }
+  function advancePan(now) {
+    panFrame=0;
+    if (!panVelocity || !dialog.open) return;
+    const step=Math.min(32,now-(panTime||now-16))/1000;
+    panTime=now;
+    const previous=strip.scrollLeft;
+    strip.scrollLeft+=panVelocity*step;
+    if (Math.abs(strip.scrollLeft-previous)<.1) {stopPan();return;}
+    panFrame=requestAnimationFrame(advancePan);
+  }
+  function trackPointer(event) {
+    if (!finePointer.matches || event.pointerType!=='mouse' || event.buttons) return;
+    const bounds=strip.getBoundingClientRect();
+    if (strip.scrollWidth-strip.clientWidth<2) return;
+    const edge=Math.min(122,Math.max(48,bounds.width*.16));
+    const left=Math.max(0,1-(event.clientX-bounds.left)/edge);
+    const right=Math.max(0,1-(bounds.right-event.clientX)/edge);
+    const amount=Math.max(-1,Math.min(1,right-left));
+    if (Math.abs(amount)<.08) {stopPan();return;}
+    if (reduced.matches) {
+      if (Math.abs(amount)>.83) strip.scrollLeft=amount>0?strip.scrollWidth:0;
+      return;
+    }
+    panVelocity=Math.sign(amount)*Math.max(85,amount*amount*Math.max(820,bounds.width*1.6));
+    if (!panFrame) panFrame=requestAnimationFrame(advancePan);
+  }
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -82,6 +136,8 @@
     frame = requestAnimationFrame(updateArrows);
   }
   function showWorks(projects, label) {
+    stopPan();
+    clearPreview();
     const fragment = document.createDocumentFragment();
     for (const scene of projects) {
       const card = el('button','directory-project');
@@ -125,20 +181,44 @@
       button.setAttribute('aria-label',name + '，' + projects.length + ' 件作品');
       const cover = projects.find(scene => covers.includes(scene.dataset.slug)) || projects[0];
       const pane = el('span','directory-glass');
-      pane.append(thumb(cover,false));
+      const audition = el('img','directory-audition');
+      audition.alt='';
+      pane.append(thumb(cover,false),audition);
       const caption = el('span','directory-label');
-      caption.append(el('span','directory-fold-name',name),el('span','directory-count',String(projects.length) + ' 件'));
+      caption.append(el('span','directory-fold-name',name),el('span','directory-count',String(projects.length) + ' 件'),el('span','directory-work-title'));
       button.append(pane,caption);
       button.addEventListener('pointerenter',e => {
-        if (finePointer.matches && e.pointerType!=='touch') choose(i);
+        if (finePointer.matches && e.pointerType!=='touch') {clearPreview();choose(i);}
       });
       button.addEventListener('focus',() => choose(i));
       button.addEventListener('click',() => choose(i,true));
       root.append(button);
     });
   }
-  opener.addEventListener('click',() => {
-    if (dialog.open) return;
+  function positionPanel() {
+    dialog.style.setProperty('--directory-anchor',Math.ceil(opener.getBoundingClientRect().bottom+9)+'px');
+  }
+  function cancelTimers() {clearTimeout(openTimer);clearTimeout(exitTimer);}
+  function closePeek() {
+    cancelTimers();
+    if(intent!=='peek') return;
+    stopPan();clearPreview();
+    intent='';delete dialog.dataset.intent;
+    dialog.removeAttribute('open');
+    opener.setAttribute('aria-expanded','false');
+  }
+  function openDirectory(mode, focusTarget=null) {
+    cancelTimers();
+    if(intent==='pinned' || (mode==='peek' && dialog.open)) return;
+    positionPanel();
+    if (intent==='peek') {
+      // Removing the non-modal attribute permits showModal() without a queued native close event.
+      dialog.removeAttribute('open');
+      intent='pinned';dialog.dataset.intent=intent;
+      dialog.showModal();
+      (focusTarget || root.children[active]).focus({preventScroll:true});
+      return;
+    }
     build();
     destination=null;
     search.value='';
@@ -150,11 +230,46 @@
     });
     const index = Math.max(0,sections.findIndex(([name]) => name===current?.dataset.category));
     choose(index,true);
-    root.children[index].setAttribute('autofocus','');
-    dialog.showModal();
-    root.children[index].removeAttribute('autofocus');
-    root.children[index].focus({preventScroll:true});
+    intent=mode;dialog.dataset.intent=mode;
+    opener.setAttribute('aria-expanded','true');
+    if(mode==='peek') {
+      // Native inertness and focus trapping are reserved for deliberate activation.
+      dialog.setAttribute('open','');
+    } else {
+      root.children[index].setAttribute('autofocus','');
+      dialog.showModal();
+      root.children[index].removeAttribute('autofocus');
+      root.children[index].focus({preventScroll:true});
+    }
     scheduleArrows();
+  }
+  opener.addEventListener('click',()=>openDirectory('pinned'));
+  opener.addEventListener('pointerenter',event=>{
+    clearTimeout(exitTimer);
+    if (!finePointer.matches || event.pointerType!=='mouse' || dialog.open || event.buttons || performance.now()<scrollQuietUntil) return;
+    openTimer=setTimeout(()=>{
+      if (opener.matches(':hover') && performance.now()>=scrollQuietUntil) openDirectory('peek');
+    },430);
+  });
+  function exitSoon() {clearTimeout(openTimer);clearTimeout(exitTimer);if(intent==='peek')exitTimer=setTimeout(closePeek,240);}
+  opener.addEventListener('pointerleave',exitSoon);
+  dialog.addEventListener('pointerenter',()=>clearTimeout(exitTimer));
+  dialog.addEventListener('pointerleave',exitSoon);
+  function quietOnScroll() {scrollQuietUntil=performance.now()+420;clearTimeout(openTimer);}
+  window.addEventListener('scroll',quietOnScroll,{passive:true});
+  window.addEventListener('wheel',event=>{
+    quietOnScroll();
+    if(intent==='peek' && Math.abs(event.deltaY)>Math.abs(event.deltaX)) closePeek();
+  },{capture:true,passive:true});
+  window.addEventListener('blur',closePeek);
+  window.addEventListener('resize',()=>{if(dialog.open) positionPanel();});
+  document.addEventListener('keydown',event=>{
+    if(intent!=='peek') return;
+    if(event.key==='Escape') {event.preventDefault();closePeek();}
+    else if(event.key==='Tab' && !dialog.contains(event.target)) closePeek();
+  });
+  dialog.addEventListener('focusin',event=>{
+    if(intent==='peek' && event.target!==dialog) openDirectory('pinned',event.target);
   });
   root.addEventListener('keydown',event => {
     const index = [...root.children].indexOf(event.target);
@@ -192,8 +307,23 @@
     const button = event.target.closest('[data-go]');
     if (!button) return;
     destination = scenes.find(scene => scene.dataset.slug===button.dataset.go);
+    // A click on a hovered thumbnail is an explicit selection even before the panel is pinned.
+    if (intent==='peek') {
+      openDirectory('pinned',button);
+    }
     dialog.close();
   });
+  strip.addEventListener('pointerover',event=>{
+    if(finePointer.matches && event.pointerType==='mouse')preview(event.target.closest('[data-go]'));
+  });
+  strip.addEventListener('pointermove',trackPointer);
+  strip.addEventListener('pointerdown',stopPan);
+  strip.addEventListener('pointerleave',()=>{
+    stopPan();
+    if(!strip.contains(document.activeElement))clearPreview();
+  });
+  strip.addEventListener('focusin',event=>preview(event.target.closest('[data-go]')));
+  strip.addEventListener('focusout',event=>{if(!strip.contains(event.relatedTarget))clearPreview();});
   strip.addEventListener('keydown',event => {
     const card = event.target.closest('[data-go]');
     if (!card || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
@@ -209,12 +339,16 @@
   }));
   strip.addEventListener('scroll',scheduleArrows,{passive:true});
   if ('ResizeObserver' in window) new ResizeObserver(scheduleArrows).observe(strip);
-  dialog.querySelector('.directory-close').addEventListener('click',() => dialog.close());
-  dialog.addEventListener('click',event => {if(event.target===dialog) dialog.close();});
+  const dismiss=()=>intent==='peek'?closePeek():dialog.close();
+  dialog.querySelector('.directory-close').addEventListener('click',dismiss);
+  dialog.addEventListener('click',event => {if(event.target===dialog)dismiss();});
   dialog.addEventListener('keydown',event => {
-    if (event.key==='Escape') {event.preventDefault();dialog.close();}
+    if (event.key==='Escape') {event.preventDefault();dismiss();}
   });
   dialog.addEventListener('close',() => {
+    stopPan();clearPreview();cancelTimers();
+    intent='';delete dialog.dataset.intent;opener.setAttribute('aria-expanded','false');
+    scrollQuietUntil=performance.now()+420;
     const chosen = destination;
     destination=null;
     if (!chosen) {opener.focus({preventScroll:true});return;}

@@ -105,6 +105,39 @@
 .directory-fold[aria-selected="true"] .directory-label { left: clamp(25px,3.2vw,49px); align-items: flex-start; transform: skewX(var(--fold-counter)); }
 .directory-fold[aria-selected="true"] .directory-fold-name { writing-mode: horizontal-tb; font-size: clamp(27px,3.65vw,58px); letter-spacing: -.055em; }
 .directory-fold[aria-selected="true"] .directory-count { color: var(--dir-signal); }
+.directory-work-title,.directory-glass img.directory-audition { display:none; }
+.directory-dialog[data-intent="peek"] { z-index:40;box-shadow:0 20px 65px #080b0870; }
+@media (min-width:681px) and (hover:hover) and (pointer:fine) {
+  .directory-dialog {
+    top:var(--directory-anchor,72px);bottom:auto;
+    max-height:calc(100dvh - var(--directory-anchor,72px) - 10px);
+  }
+  .directory-dialog.has-project-preview .directory-fold { flex-grow:1; }
+  .directory-dialog.has-project-preview .directory-fold.is-previewing { flex-grow:4.7; }
+  .directory-fold.is-previewing .directory-glass img.directory-audition {
+    display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    transform:none;filter:none;
+  }
+  .directory-fold.is-previewing .directory-label {
+    left:clamp(25px,3.2vw,49px);right:24px;bottom:clamp(13px,2vw,29px);
+    align-items:flex-start;transform:skewX(var(--fold-counter));white-space:normal;
+  }
+  .directory-fold.is-previewing .directory-fold-name {
+    writing-mode:horizontal-tb;font-size:13px;letter-spacing:.08em;color:var(--dir-signal);
+  }
+  .directory-fold.is-previewing .directory-count { display:none; }
+  .directory-fold.is-previewing .directory-work-title {
+    display:block;font-size:clamp(21px,2.85vw,44px);font-weight:720;line-height:1.1;letter-spacing:-.03em;
+  }
+  .directory-fold.is-previewing::after { border-color:var(--dir-signal); }
+  .directory-dialog .directory-strip {padding-top:10px;}
+  .directory-strip .directory-preview {transform-origin:50% 100%;transition:transform .2s,filter .2s;}
+  .directory-strip:has(.is-previewed) .directory-project:not(.is-previewed) .directory-preview {transform:scale(.95);filter:saturate(.78) brightness(.85);}
+  .directory-strip .directory-project.is-previewed .directory-preview { transform:scale(1.08); outline:2px solid var(--dir-signal);outline-offset:-2px; }
+  .directory-strip .directory-project.is-previewed .directory-preview img { transform:scale(1.08); }
+  .directory-project.is-previewed .directory-name {color:var(--dir-signal);}
+  .directory-dialog .directory-strip {scroll-snap-type:none;}
+}
 .directory-collection { margin-top: clamp(12px,1.5vw,20px); }
 .directory-subhead { min-height: 34px; justify-content: space-between; margin-bottom: 8px; }
 .directory-legend { margin: 0; font-size: 13px; font-weight: 650; letter-spacing: .035em; }

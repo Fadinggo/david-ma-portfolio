@@ -9,7 +9,8 @@
   const magnifyButton = modal.querySelector('#cs-scale');
   const caption = modal.querySelector('.cs-modal-caption');
   const closeButton = modal.querySelector('.cs-close');
-  let current = 0;
+  let current = -1;
+  let hoverPreview = null;
   let enlarged = false;
   let offset = {x: 0, y: 0};
   let opener = null;
@@ -88,8 +89,17 @@
     caption.replaceChildren(position, document.createTextNode(figureCaption));
   }
 
+  function cancelPreview() {
+    if (!hoverPreview) return;
+    clearTimeout(hoverPreview.timer);
+    hoverPreview = null;
+  }
+
   function select(index) {
-    current = (index % frames.length + frames.length) % frames.length;
+    cancelPreview();
+    const next = (index % frames.length + frames.length) % frames.length;
+    if (current === next) return;
+    current = next;
     frames.forEach((frame, i) => {
       frame.hidden = i !== current;
       frame.classList.toggle('cs-show', i === current);
@@ -111,7 +121,33 @@
     }
   }
 
-  thumbs.forEach((thumb, i) => onPress(thumb, () => select(i)));
+  const canHover = matchMedia('(any-hover: hover) and (any-pointer: fine)');
+  thumbs.forEach((thumb, i) => {
+    thumb.addEventListener('pointermove', event => {
+      if (!canHover.matches || event.pointerType === 'touch' || event.buttons || modal.open) return;
+      // Pointer movement shows intent. A scroll can fire pointerenter on a stationary mouse.
+      if (i === current || hoverPreview?.index === i) return;
+      cancelPreview();
+      const image = frames[i].querySelector('img');
+      image.loading = 'eager';
+      const request = {index:i, timer:0};
+      hoverPreview = request;
+      const preview = () => {
+        if (hoverPreview === request && !modal.open) select(i);
+      };
+      request.timer = setTimeout(() => {
+        if (image.complete || !image.decode) preview();
+        else image.decode().then(preview, preview);
+      }, 65);
+    });
+    thumb.addEventListener('pointerleave', () => {
+      if (hoverPreview?.index === i) cancelPreview();
+    });
+    thumb.addEventListener('focus', () => {
+      if (thumb.matches(':focus-visible')) select(i);
+    });
+    onPress(thumb, () => select(i));
+  });
   document.querySelectorAll('[data-step]').forEach(button => {
     onPress(button, () => select(current + Number(button.dataset.step)));
   });

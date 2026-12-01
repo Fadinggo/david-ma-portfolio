@@ -167,3 +167,18 @@
   .ap-document .ap-1 {inset:7% 12% 21%}
   .art-layout[data-project=ferrofluid] {--ap-y:46%;--ap-height:101cqh}
 }
+
+/* Leave each sheet in its original position for hit testing. Its print alone
+   moves forward, with smaller secondary prints receiving more magnification. */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .art-layout .ap-sheet > img {
+    transform-origin:var(--ap-origin,50% 50%);
+    transition:transform 320ms cubic-bezier(.21,.8,.23,1),opacity 250ms ease,filter 280ms ease;
+  }
+  .art-layout.ap-focus-on .ap-sheet:not(.ap-point-on) > img {
+    transform:scale(.87);opacity:.64;filter:saturate(.72);
+  }
+  .art-layout.ap-focus-on .ap-point-on {z-index:2}
+  .art-layout.ap-focus-on .ap-point-on > img {transform:scale(var(--ap-zoom,1.18))}
+  .art-layout.ap-focus-on::after {z-index:3;pointer-events:none}
+}

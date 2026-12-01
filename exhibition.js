@@ -12,11 +12,14 @@
   const hero = document.getElementById("roll-art");
   const reduced = matchMedia("(prefers-reduced-motion:reduce)");
   const touch = matchMedia("(pointer:coarse)");
+  const mouse = matchMedia("(any-hover:hover) and (any-pointer:fine)");
   const slugs = scenes.map(s => s.dataset.slug);
   const loaded = new Set();
   const active = new Set();
   let positions = [], end = 0, current = -1, tick = 0, geometries = true;
   let material = false, requested = -1, textureTicket = 0, orbitPosition = 0;
+  let materialPinned=false, hoverTimer=0;
+  let aim=0, look=0, lastLookFrame=0, respondsToLook=true;
 
   const clamp = n => Math.max(0, Math.min(1, n));
   function hydrate(i) {
@@ -52,14 +55,30 @@
     img.src = (matchMedia("(max-width:700px)").matches ? "assets/orbit-mobile/" : "assets/orbit/") +
       "roll-" + String(index).padStart(2, "0") + ".webp";
   }
-  button.addEventListener("click", () => {
-    material = !material; requested = -1; ++textureTicket;
-    button.textContent = material ? "看點陣" : "看材質";
-    button.setAttribute("aria-pressed", String(material));
-    if (material) showTexture(orbitPosition);
-    else {surface.hidden = true; delete hero.dataset.surface;}
+  function renderMaterial(preview=false) {
+    const next=materialPinned || preview;
+    button.textContent=materialPinned?"看點陣":preview?"固定材質":"看材質";
+    button.setAttribute("aria-pressed",String(materialPinned));
+    if(next===material)return;
+    material=next;requested=-1;++textureTicket;
+    if(material) showTexture(orbitPosition);
+    else {surface.hidden=true;delete hero.dataset.surface;}
     window.RollInk?.setVisible(!material);
     window.RollInk?.seek(orbitPosition);
+  }
+  function endPreview() {
+    clearTimeout(hoverTimer);
+    renderMaterial();
+  }
+  button.addEventListener("pointerenter",event=>{
+    if (!mouse.matches || event.pointerType!=="mouse" || materialPinned) return;
+    clearTimeout(hoverTimer);
+    hoverTimer=setTimeout(()=>renderMaterial(true),125);
+  });
+  button.addEventListener("pointerleave",endPreview);
+  button.addEventListener("click", () => {
+    clearTimeout(hoverTimer);
+    materialPinned=!materialPinned;renderMaterial();
   });
   function measure() {
     positions = scenes.map(s => s.offsetTop);
@@ -89,10 +108,39 @@
     releaseDistantImages(i);
     root.dataset.activeSlug=slugs[i];root.dataset.end=String(atEnd);
     currentLabel.textContent=String(i+1).padStart(2,"0");
-    cue.textContent=i===0?(touch.matches?"滑動環繞車身，接著看下一件":"往下捲，環繞車身"):"往下捲，下一件作品";
+    cue.textContent=i===0?(touch.matches?"滑動環繞車身，接著看下一件":"滾輪逛展　左右移動看車身"):"往下捲，下一件作品";
     root.style.setProperty("--hud", atEnd?"#202324":scenes[i].style.getPropertyValue("--scene-ink"));
     root.style.setProperty("--hud-base", atEnd?"#eeeae0":scenes[i].style.getPropertyValue("--scene-paper"));
+    if((i!==0 || atEnd) && !materialPinned) endPreview();
+    document.dispatchEvent(new CustomEvent("exhibition:scene",{detail:{slug:slugs[i],atEnd}}));
   }
+  function aimAt(value) {
+    if(value===aim) return;
+    aim=value;
+    if(respondsToLook)schedule();
+    else {look=value;lastLookFrame=0;}
+  }
+  window.addEventListener("pointermove",event=>{
+    if(event.pointerType!=="mouse" || !mouse.matches || reduced.matches) return;
+    if(document.querySelector("dialog[open]") || event.target.closest?.("header,.case-peek,button,a,input"))return;
+    const x=Math.max(-1,Math.min(1,event.clientX/Math.max(1,innerWidth)*2-1));
+    aimAt(Math.sign(x)*Math.max(0,Math.abs(x)-.055)/.945);
+  },{passive:true});
+  window.addEventListener("pointerout",e=>{if(e.pointerType==="mouse"&&!e.relatedTarget)aimAt(0);});
+  window.addEventListener("blur",()=>{aimAt(0);endPreview();});
+  window.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")aimAt(0);},{passive:true});
+  reduced.addEventListener("change",()=>{if(reduced.matches){aim=0;look=0;}schedule();});
+  document.addEventListener("keydown",event=>{
+    if(event.key!=="Escape" || document.querySelector("dialog[open]"))return;
+    const peek=scenes[current]?.querySelector(".case-peek:is(:hover,:focus-within)");
+    if(peek)peek.dataset.dismissed="";
+  });
+  function allowGlance(event) {
+    const peek=event.target.closest?.(".case-peek[data-dismissed]");
+    if(peek && !peek.contains(event.relatedTarget))delete peek.dataset.dismissed;
+  }
+  document.addEventListener("pointerover",allowGlance);
+  document.addEventListener("focusin",allowGlance);
   function draw() {
     tick=0;
     if (geometries) measure();
@@ -102,7 +150,7 @@
     const threshold=i===0?.65:.49;
     const t=next<scenes.length?clamp((p-threshold)/(1-threshold)):0;
     const entering=t>0;
-    // The native scroll position is the only clock. Reverse scrolling retraces the same camera path.
+    // Scrolling selects the scene. Horizontal mouse position steers its view without navigating.
     const visible=entering && t >= .5 ? next : i;
     const atEnd=y>end-innerHeight*.42;
     const oldActive=[...active];
@@ -113,12 +161,19 @@
     showScene(i,false);
     const art=scenes[i].style;
     const r = reduced.matches;
+    respondsToLook=!atEnd && !r && (i===0 || entering);
+    const now=performance.now();
+    if (respondsToLook && Math.abs(aim-look)>.001) {
+      const dt=Math.min(40,lastLookFrame?now-lastLookFrame:16);
+      look+=(aim-look)*(1-Math.exp(-dt/65));
+      lastLookFrame=now;schedule();
+    } else {look=r?0:aim;lastLookFrame=0;}
     if(entering) {
       showScene(next,true);
       const style=scenes[next].style;
       const v=r?(t>=.5?1:0):t*t*(3-2*t);
       // The opening has slanted edges like two gallery shutters. Only two surfaces are composited.
-      const center=50, half=62*v, skew=(1-v)*8;
+      const center=50+look*20*(1-v), half=62*v, skew=(1-v)*8;
       style.setProperty("--edge-a",(center-half+skew)+"%");style.setProperty("--edge-b",(center+half+skew)+"%");
       style.setProperty("--edge-c",(center+half-skew)+"%");style.setProperty("--edge-d",(center-half-skew)+"%");
       style.setProperty("--art-scale",String(r?1:1+.034*(1-v)));
@@ -131,8 +186,10 @@
     const showingRoll=i===0 && !atEnd;
     window.RollInk?.setVisible(showingRoll && !material);
     if(showingRoll) {
-      orbitPosition=clamp(p/threshold);
-      const entry=1-clamp(orbitPosition/.25);
+      const orbit=clamp(p/threshold);
+      const turned=orbit+look*.16;
+      orbitPosition=turned-Math.floor(turned);
+      const entry=1-clamp(orbit/.25);
       hero.style.setProperty("--camera-entry",r?"0":String(entry*entry*(3-2*entry)));
       window.RollInk?.seek(orbitPosition);
       angle.textContent=String(Math.round(orbitPosition*360)%360).padStart(3,"0")+"°";

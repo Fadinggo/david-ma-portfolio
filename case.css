@@ -60,6 +60,13 @@
 .cs-ready .cs-photo {touch-action:pan-y pinch-zoom;}
 .cs-ready .cs-frame.cs-show img {animation:cs-expose .24s ease-out;}
 @keyframes cs-expose {from{opacity:.48}to{opacity:1}}
+@media (any-hover:hover) and (any-pointer:fine) {
+  .cs-rail-label > span::before {content:"滑過預覽";margin-right:12px;font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.04em;color:#bed0d5;}
+  .cs-thumb {transition:color .12s,background-color .12s;}
+  .cs-thumb,.cs-thumb[aria-pressed="true"] {padding-left:8px;}
+  .cs-ready .cs-frame.cs-show img {animation:cs-preview .14s ease-out;}
+}
+@keyframes cs-preview {from{opacity:.84}to{opacity:1}}
 .cs-icon {width:17px; height:17px; flex:none; display:inline-block; position:relative; color:inherit;}
 .cs-icon:before,.cs-icon:after {content:""; display:block; position:absolute;}
 .cs-icon-prev:before,.cs-icon-next:before {width:8px; height:8px; top:4px; left:3px; border-top:1.5px solid; border-right:1.5px solid; transform:rotate(45deg);}

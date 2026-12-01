@@ -1,0 +1,98 @@
+html.cp-is-open {overflow:hidden;overscroll-behavior:none}
+#case-panel {
+  --cp-paper:#e9e8df;--cp-dark:#1b211f;--cp-minor:#536057;--cp-rule:#343c332f;
+  position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;
+  margin:0;padding:0;border:none;background:transparent;color:var(--cp-dark);
+  overflow:hidden;overscroll-behavior:none;color-scheme:light;
+  font-family:Text,ExhibitSans,DMSans,Arial,"Microsoft JhengHei","PingFang TC",sans-serif;
+}
+#case-panel[open] {display:grid;place-items:center}
+#case-panel:not([open]) {display:none}
+#case-panel::backdrop {background:rgba(8,14,16,.64);backdrop-filter:blur(3px)}
+#case-panel .cp-panel {
+  display:grid;grid-template-rows:auto minmax(0,1fr);width:min(91vw,1400px);height:min(88vh,960px);height:min(88dvh,960px);
+  min-height:0;min-width:0;overflow:hidden;background:var(--cp-paper);box-shadow:0 18px 70px #0005;
+}
+#case-panel [hidden] {display:none!important}
+#case-panel p,#case-panel h2,#case-panel h3,#case-panel figure {margin:0}
+#case-panel button,#case-panel a {position:static;inset:auto;display:inline-flex;align-items:center;justify-content:center;min-height:42px;min-width:0;color:inherit;font:inherit;text-decoration:none;border:0;border-radius:0;padding:0;background:none;cursor:pointer}
+#case-panel :focus-visible {outline:2px solid #33715b;outline-offset:2px}
+#case-panel .cp-bar {
+  min-height:51px;display:flex;align-items:center;justify-content:space-between;gap:14px;
+  margin-inline:clamp(18px,2.5vw,42px);border-bottom:1px solid var(--cp-rule);
+}
+#case-panel .cp-facts {display:flex;align-items:center;gap:10px;font-size:12px;color:var(--cp-minor);font-weight:560;letter-spacing:.055em}
+#case-panel .cp-facts span+span {display:inline-flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+#case-panel .cp-facts span+span::before {content:"";height:1px;width:20px;background:currentColor;opacity:.65}
+#case-panel .cp-close {gap:12px;padding-inline:4px 0;font-size:12px;font-weight:600}
+#case-panel .cp-close i {display:block;position:relative;width:22px;height:22px}
+#case-panel .cp-close i::after,#case-panel .cp-close i::before {content:"";width:20px;height:1.6px;position:absolute;left:1px;top:10px;background:currentColor;transform:rotate(45deg)}
+#case-panel .cp-close i::after {transform:rotate(-45deg)}
+#case-panel .cp-scroll {min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a4aba0 transparent;touch-action:pan-y pinch-zoom}
+#case-panel .cp-layout {
+  display:grid;grid-template-columns:minmax(0,1.64fr) minmax(230px,.92fr);grid-template-rows:auto 1fr;
+  grid-template-areas:"gallery identity" "gallery story";align-items:start;
+  column-gap:clamp(23px,3vw,58px);row-gap:20px;
+  padding:clamp(18px,2.4vw,40px) clamp(18px,2.5vw,42px) clamp(20px,2.2vw,39px);
+}
+#case-panel .cp-identity {grid-area:identity;min-width:0;padding-top:2px}
+#case-panel .cp-en {
+  font:italic 700 clamp(37px,4.8vw,82px)/.93 Frame,ExhibitDisplay,DisplayBarlow,"Arial Narrow",Impact,sans-serif;
+  letter-spacing:-.027em;text-wrap:balance;overflow-wrap:anywhere;color:var(--cp-dark);
+}
+#case-panel #cp-title {margin-top:12px;font-size:clamp(17px,1.62vw,26px);font-weight:620;letter-spacing:-.03em;line-height:1.35}
+#case-panel .cp-gallery {grid-area:gallery;min-width:0}
+#case-panel .cp-figure {display:grid;min-width:0}
+#case-panel .cp-stage {
+  position:relative;display:grid;place-items:center;height:clamp(290px,55vh,690px);height:clamp(290px,55dvh,690px);
+  isolation:isolate;overflow:hidden;touch-action:pan-y pinch-zoom;background:#151b1b;
+}
+#case-panel .cp-stage .cp-image {width:100%;height:100%;max-width:none;max-height:100%;min-height:0;display:block;object-fit:contain;pointer-events:none;user-select:none;transform:translateX(var(--cp-drag,0px))}
+#case-panel .cp-caption {display:flex;gap:13px;align-items:baseline;min-height:44px;padding:12px 1px 10px;font-size:13px;line-height:1.55;color:#354039}
+#case-panel .cp-number {flex:none;font:600 14px/1 Meter,ExhibitNarrow,BarlowTech,Arial,sans-serif;letter-spacing:.09em;color:var(--cp-minor)}
+#case-panel .cp-number:empty{display:none}
+#case-panel .cp-tools {display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:9px;border-top:1px solid var(--cp-rule)}
+#case-panel .cp-thumbs {display:flex;align-items:center;gap:6px;min-width:0;padding:3px 1px 5px;overflow:auto;scrollbar-width:thin;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom}
+#case-panel .cp-thumbs button {position:relative;isolation:isolate;flex:0 0 clamp(42px,4.4vw,74px);height:clamp(40px,3.6vw,57px);min-height:40px;border:2px solid transparent;padding:2px}
+#case-panel .cp-thumbs img {width:100%;height:100%;display:block;max-width:none;max-height:none;object-fit:cover;opacity:.67}
+#case-panel .cp-thumbs button[aria-pressed=true] {border-color:var(--cp-dark)}
+#case-panel .cp-thumbs button[aria-pressed=true] img,#case-panel .cp-thumbs button:hover img {opacity:1}
+#case-panel .cp-steps {display:flex;align-items:center;gap:1px;flex:none}
+#case-panel .cp-steps button {width:34px;min-height:43px;}
+#case-panel .cp-steps button i {display:block;width:10px;height:10px;border:solid currentColor;border-width:1.6px 0 0 1.6px;transform:rotate(-45deg)}
+#case-panel .cp-steps .cp-next i {transform:rotate(135deg)}
+#case-panel .cp-story {grid-area:story;min-width:0}
+#case-panel .cp-concept p,#case-panel .cp-credit p {font-size:clamp(13px,1.02vw,17px);line-height:1.8;letter-spacing:.012em;color:#38443b;text-wrap:pretty;overflow-wrap:anywhere}
+#case-panel .cp-concept p+p,#case-panel .cp-credit p+p {margin-top:8px}
+#case-panel .cp-concept p:first-child {color:#1f2a23;font-weight:590;font-size:clamp(15px,1.18vw,20px);line-height:1.65;margin-bottom:11px}
+#case-panel .cp-credit {margin-top:clamp(16px,2vw,30px);padding-top:15px;border-top:1px solid var(--cp-rule)}
+#case-panel .cp-credit h3 {margin-bottom:6px;font-size:12px;letter-spacing:.09em;line-height:1.3;color:var(--cp-minor);font-weight:640}
+#case-panel .cp-share {display:flex;align-items:center;gap:clamp(16px,2vw,32px);margin-top:16px;flex-wrap:wrap}
+#case-panel .cp-share a,#case-panel .cp-share button {gap:7px;border-bottom:1px solid #68756c;font-weight:570;font-size:12px;min-height:35px}
+#case-panel .cp-share a:hover,#case-panel .cp-share button:hover,#case-panel .cp-close:hover,#case-panel .cp-steps button:hover {color:#316249}
+#case-panel .cp-sr {position:absolute;width:1px;height:1px;overflow:hidden;padding:0;border:0;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:760px) {
+  #case-panel .cp-panel {width:calc(100% - 48px);height:calc(100vh - max(56px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 24px));height:calc(100dvh - max(56px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 24px))}
+  #case-panel .cp-bar {min-height:44px;margin-inline:14px}
+  #case-panel .cp-layout {grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"identity" "gallery" "story";gap:15px;padding:17px 14px 26px}
+  #case-panel .cp-en {font-size:clamp(34px,8.8vw,58px);line-height:.96}
+  #case-panel #cp-title {margin-top:6px;font-size:16px}
+  #case-panel .cp-stage {height:clamp(206px,34vh,380px);height:clamp(206px,34dvh,380px)}
+  #case-panel .cp-caption {font-size:12px;min-height:36px;padding:9px 0 6px;gap:9px}
+  #case-panel .cp-tools {padding-top:3px;gap:6px}
+  #case-panel .cp-thumbs {gap:3px} #case-panel .cp-thumbs button {flex-basis:42px;height:40px}
+  #case-panel .cp-steps button {width:34px}
+  #case-panel .cp-concept p,#case-panel .cp-credit p {font-size:14px}
+  #case-panel .cp-concept p:first-child {font-size:16px}
+}
+@media(max-width:345px) {
+  #case-panel .cp-layout {padding-inline:12px}
+  #case-panel .cp-thumbs button {flex-basis:40px}
+}
+@media(max-height:480px) and (min-aspect-ratio:3/2) {
+  #case-panel .cp-panel {width:94vw;height:90dvh}
+  #case-panel .cp-bar {min-height:40px}
+  #case-panel .cp-stage {height:47dvh;min-height:150px}
+  #case-panel .cp-layout {grid-template-columns:minmax(0,1.35fr) minmax(210px,1fr);grid-template-areas:"gallery identity" "gallery story";padding-top:12px;gap:12px 18px}
+  #case-panel .cp-en {font-size:32px}
+}

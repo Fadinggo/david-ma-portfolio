@@ -26,6 +26,7 @@
 .art-layout[data-project=ferrofluid] {--ap-y:46%;--ap-x:52%;--ap-height:103cqh;--ap-width:96cqw}
 .art-layout[data-project=fire-pan] {--ap-y:37%;--ap-x:55%;--ap-height:137cqh;--ap-width:105cqw}
 .art-layout[data-project=event-horizon] {--ap-y:45%;--ap-x:54%;--ap-height:101cqh;--ap-width:92cqw}
+.art-layout[data-project=event-horizon]::after {content:"";position:absolute;inset:0;background:linear-gradient(0deg,#17191b87,transparent 20%);pointer-events:none}
 .art-layout[data-project=beauty-peony] {--ap-y:45%;--ap-x:53%;--ap-height:104cqh;--ap-width:72cqw}
 .art-layout[data-project=beauty-peony]::after {content:"";position:absolute;inset:0;background:linear-gradient(180deg,#d3cfd3aa,transparent 18%);pointer-events:none}
 .art-layout[data-project=assassin-concept] {--ap-y:44%;--ap-x:53%;--ap-height:94cqh;--ap-width:86cqw}
